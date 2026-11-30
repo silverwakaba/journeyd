@@ -45,7 +45,10 @@ const jsonLd = {
   ...(SITE.features.ogImages && {
     image: new URL(`/og/${post.id}.png`, Astro.site ?? SITE.url).href,
   }),
-  mainEntityOfPage: new URL(Astro.url.pathname, Astro.site ?? SITE.url).href,
+  mainEntityOfPage: new URL(
+    Astro.url.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, ""),
+    Astro.site ?? SITE.url,
+  ).href,
 };
 
 const metadata = [

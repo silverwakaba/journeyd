@@ -74,6 +74,13 @@ export default defineConfig({
   output: "static",
   outDir: "./dist",
   trailingSlash: "never",
+  build: {
+    // Static hosts serve `/about/index.html` at `/about/` and redirect `/about`
+    // to it, while the site links extensionless URLs with
+    // `trailingSlash: "never"`. Writing `about.html` lets those hosts serve
+    // `/about` directly, so every internal link resolves without a redirect.
+    format: "file",
+  },
   integrations: [
     mdx(),
     serveBuiltPagefind(),

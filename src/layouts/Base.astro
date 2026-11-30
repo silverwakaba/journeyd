@@ -28,7 +28,11 @@ const {
 } = Astro.props;
 
 const fullTitle = title ? `${title} | ${SITE.title}` : SITE.title;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? SITE.url);
+// `build.format: "file"` emits `about.html`; the public URL is `/about`.
+const canonical = new URL(
+  Astro.url.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, ""),
+  Astro.site ?? SITE.url,
+);
 const ogPath =
   image ?? (SITE.features.ogImages ? "/og/default.png" : undefined);
 const ogUrl = ogPath ? new URL(ogPath, Astro.site ?? SITE.url).href : undefined;
