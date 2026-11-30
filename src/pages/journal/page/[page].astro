@@ -1,0 +1,49 @@
+---
+import type { GetStaticPaths } from "astro";
+
+import Base from "../../../layouts/Base.astro";
+import JournalList from "../../../components/JournalList.astro";
+import Pager from "../../../components/Pager.astro";
+import { SITE } from "../../../config";
+import {
+  getEntries,
+  paginate,
+  journalPageHref,
+} from "../../../utils/posts";
+
+export const getStaticPaths = (async () => {
+  const posts = await getEntries();
+  const totalPages = Math.max(1, Math.ceil(posts.length / SITE.perPage));
+
+  // Page 1 lives at /journal, so only 2 and up are generated here.
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => ({
+    params: { page: String(index + 2) },
+  }));
+}) satisfies GetStaticPaths;
+
+const posts = await getEntries();
+const page = paginate(posts, Number(Astro.params.page ?? 2), SITE.perPage);
+---
+
+<Base
+  title={`Journal — Page ${page.page}`}
+  description={`Page ${page.page} of ${page.totalPages}: published journal entries, newest first.`}
+>
+  <div class="col">
+    <h1 class="page-title">Journal</h1>
+    <p class="page-lede">
+      Page {page.page} of {page.totalPages}. {page.total}
+      {page.total === 1 ? " entry" : " entries"} in total, grouped by month,
+      newest first.
+    </p>
+
+    <JournalList posts={page.items} />
+
+    <Pager
+      page={page.page}
+      totalPages={page.totalPages}
+      prevHref={page.hasPrev ? journalPageHref(page.page - 1) : undefined}
+      nextHref={page.hasNext ? journalPageHref(page.page + 1) : undefined}
+    />
+  </div>
+</Base>

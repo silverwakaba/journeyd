@@ -1,0 +1,25 @@
+---
+import PostList from "./PostList.astro";
+import { groupByYearMonth, type Post } from "../utils/posts";
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+const groups = groupByYearMonth(posts);
+---
+
+{
+  groups.map((year) => (
+    <div class="year-group">
+      <h2 class="year">{year.year}</h2>
+      {year.months.map((month) => (
+        <div class="month">
+          <h3 class="month-label">{month.label}</h3>
+          <PostList posts={month.posts} />
+        </div>
+      ))}
+    </div>
+  ))
+}

@@ -1,0 +1,44 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE } from "../config";
+import PostList from "../components/PostList.astro";
+import { getEntries, paginate, journalPageHref } from "../utils/posts";
+
+const posts = await getEntries();
+const recent = paginate(posts, 1, SITE.perPage);
+
+const featured = posts.find((post) => post.data.featured);
+const coverImage = featured?.data.coverImage ?? posts[0]?.data.coverImage;
+---
+
+<Base title={SITE.title} description={SITE.description} image={coverImage}>
+  <div class="col">
+    <h1 class="page-title">{SITE.title}</h1>
+    <p class="page-lede">{SITE.introduction}</p>
+
+    {
+      recent.items.length === 0 ? (
+        <div class="empty">
+          <p>No entries have been published yet.</p>
+          <p>
+            Add a Markdown file to <code>content/journal/</code> and it will
+            appear here.
+          </p>
+        </div>
+      ) : (
+        <>
+          <PostList posts={recent.items} />
+          <p class="more">
+            {recent.hasNext && (
+              <>
+                <a href={journalPageHref(2)}>Older entries</a>
+                {" · "}
+              </>
+            )}
+            <a href="/journal">All entries</a>
+          </p>
+        </>
+      )
+    }
+  </div>
+</Base>

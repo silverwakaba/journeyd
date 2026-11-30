@@ -1,0 +1,182 @@
+---
+import { render } from "astro:content";
+import type { GetStaticPaths } from "astro";
+
+import Base from "../../layouts/Base.astro";
+import { SITE } from "../../config";
+import {
+  getEntries,
+  getExcerpt,
+  formatDate,
+  readingTime,
+  slugify,
+  toIsoDate,
+} from "../../utils/posts";
+
+export const getStaticPaths = (async () => {
+  const posts = await getEntries();
+
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[index - 1], older: posts[index + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+
+const toc = headings.filter(
+  (heading) => heading.depth === 2 || heading.depth === 3,
+);
+
+const { title, updatedDate, tags, mood, weather, location } = post.data;
+const { date } = post.data;
+
+const description = getExcerpt(post, 200);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: title,
+  description,
+  datePublished: date.toISOString(),
+  dateModified: (updatedDate ?? date).toISOString(),
+  author: { "@type": "Person", name: SITE.author },
+  ...(SITE.features.ogImages && {
+    image: new URL(`/og/${post.id}.png`, Astro.site ?? SITE.url).href,
+  }),
+  mainEntityOfPage: new URL(Astro.url.pathname, Astro.site ?? SITE.url).href,
+};
+
+const metadata = [
+  mood,
+  weather,
+  location,
+].filter((value): value is string => Boolean(value && value.trim()));
+
+const coverImageAlt = post.data.coverImageAlt ?? title;
+---
+
+<Base
+  title={title}
+  description={description}
+  type="article"
+  reading
+  image={SITE.features.ogImages ? `/og/${post.id}.png` : undefined}
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+
+  <article class="article" data-pagefind-body>
+    <header class="article-head">
+      {
+        tags.length > 0 && (
+          <ul class="tags" data-pagefind-ignore>
+            {tags.map((tag) => (
+              <li>
+                <a href={`/tags/${slugify(tag)}`}>{tag.trim()}</a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      <h1>{title}</h1>
+      {post.data.description && <p class="lede">{post.data.description}</p>}
+      <div class="meta" data-pagefind-ignore>
+        <time datetime={toIsoDate(date)}>{formatDate(date)}</time>
+        <span>{readingTime(post.body)} min read</span>
+        {metadata.map((value) => <span>{value}</span>)}
+      </div>
+    </header>
+
+    {
+      post.data.coverImage && (
+        <figure class="cover">
+          <img
+            src={post.data.coverImage}
+            alt={coverImageAlt}
+            loading="eager"
+            decoding="async"
+            width="1200"
+            height="800"
+          />
+          {post.data.coverImageAlt && (
+            <figcaption>{post.data.coverImageAlt}</figcaption>
+          )}
+        </figure>
+      )
+    }
+
+    {
+      SITE.features.toc && toc.length >= 3 && (
+        <nav class="toc" aria-label="Contents" data-pagefind-ignore>
+          <details>
+            <summary>On this page</summary>
+            <ol>
+              {toc.map((heading) => (
+                <li
+                  style={
+                    heading.depth === 3
+                      ? "margin-left:1.1rem;list-style:circle"
+                      : undefined
+                  }
+                >
+                  <a href={`#${heading.slug}`}>{heading.text}</a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        </nav>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {
+      updatedDate && updatedDate > date && (
+        <p class="updated">Updated {formatDate(updatedDate)}</p>
+      )
+    }
+
+    <nav class="pager" aria-label="More entries" data-pagefind-ignore>
+      {
+        older && (
+          <a class="prev" href={`/journal/${older.id}`}>
+            <small>Older</small>
+            <span>{older.data.title}</span>
+          </a>
+        )
+      }
+      {
+        newer && (
+          <a class="next" href={`/journal/${newer.id}`}>
+            <small>Newer</small>
+            <span>{newer.data.title}</span>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLPreElement>(".prose pre").forEach((pre) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy";
+    button.textContent = "Copy";
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(
+          pre.querySelector("code")?.innerText ?? "",
+        );
+        button.textContent = "Copied";
+      } catch {
+        button.textContent = "Press Ctrl+C";
+      }
+      setTimeout(() => (button.textContent = "Copy"), 1600);
+    });
+    pre.append(button);
+  });
+</script>

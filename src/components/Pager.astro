@@ -1,0 +1,32 @@
+---
+interface Props {
+  page: number;
+  totalPages: number;
+  prevHref?: string;
+  nextHref?: string;
+}
+
+const { page, totalPages, prevHref, nextHref } = Astro.props;
+---
+
+{
+  totalPages > 1 && (
+    <nav class="pager" aria-label="Journal pages">
+      {prevHref && (
+        <a class="prev" href={prevHref} rel="prev">
+          <small>Newer</small>
+          <span>Previous page</span>
+        </a>
+      )}
+      {nextHref && (
+        <a class="next" href={nextHref} rel="next">
+          <small>Older</small>
+          <span>Next page</span>
+        </a>
+      )}
+      <p class="pager-info">
+        Page {page} of {totalPages}
+      </p>
+    </nav>
+  )
+}

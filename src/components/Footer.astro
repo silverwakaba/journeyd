@@ -1,0 +1,38 @@
+---
+import { SITE } from "../config";
+---
+
+<footer class="site-footer">
+  <div class="frame">
+    <span>
+      &copy; {new Date().getFullYear()}
+      {SITE.author}. A personal journal, kept by hand.
+    </span>
+    {
+      SITE.social.length > 0 && (
+        <ul>
+          {SITE.social.map((link) => (
+            <li>
+              <a href={link.href}>{link.label}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <p class="credit">
+      Built with <a
+        href="https://astro.build"
+        target="_blank"
+        rel="noopener noreferrer">Astro</a
+      >. Template <a
+        href="https://astro.build/themes/details/inkline/"
+        target="_blank"
+        rel="noopener noreferrer">Inkline</a
+      >. Content managed with <a
+        href="https://pagescms.org"
+        target="_blank"
+        rel="noopener noreferrer">Pages CMS</a
+      >.
+    </p>
+  </div>
+</footer>

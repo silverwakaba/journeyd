@@ -1,0 +1,42 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getEntries, tagCounts } from "../../utils/posts";
+
+const posts = await getEntries();
+const tags = tagCounts(posts);
+const totalEntries = posts.length;
+---
+
+<Base title="Tags" description="Browse journal entries by tag.">
+  <div class="col">
+    <h1 class="page-title">Tags</h1>
+    <p class="page-lede">
+      {
+        tags.length > 0
+          ? `${tags.length} tags across ${totalEntries} published ${totalEntries === 1 ? "entry" : "entries"}.`
+          : "Browse entries by topic."
+      }
+    </p>
+    {
+      tags.length === 0 ? (
+        <div class="empty">
+          <p>No tags yet.</p>
+          <p>
+            Add <code>tags: ["example"]</code> to a published entry.
+          </p>
+        </div>
+      ) : (
+        <ul class="tags">
+          {tags.map((tag) => (
+            <li>
+              <a href={`/tags/${tag.slug}`}>
+                {tag.tag}
+                <span class="n">{tag.count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</Base>

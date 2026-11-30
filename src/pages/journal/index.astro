@@ -1,0 +1,45 @@
+---
+import Base from "../../layouts/Base.astro";
+import JournalList from "../../components/JournalList.astro";
+import Pager from "../../components/Pager.astro";
+import { SITE } from "../../config";
+import {
+  getEntries,
+  paginate,
+  journalPageHref,
+} from "../../utils/posts";
+
+const page = paginate(await getEntries(), 1, SITE.perPage);
+---
+
+<Base
+  title="Journal"
+  description={`${page.total} published ${page.total === 1 ? "entry" : "entries"}, newest first.`}
+>
+  <div class="col">
+    <h1 class="page-title">Journal</h1>
+    <p class="page-lede">
+      {page.total}
+      {page.total === 1 ? " entry" : " entries"} so far, grouped by month,
+      {" " + SITE.perPage} per page.
+    </p>
+
+    {
+      page.items.length === 0 ? (
+        <div class="empty">
+          <p>Nothing published yet.</p>
+          <p>Entries appear here once their draft flag is turned off.</p>
+        </div>
+      ) : (
+        <>
+          <JournalList posts={page.items} />
+          <Pager
+            page={page.page}
+            totalPages={page.totalPages}
+            nextHref={page.hasNext ? journalPageHref(2) : undefined}
+          />
+        </>
+      )
+    }
+  </div>
+</Base>

@@ -1,0 +1,12 @@
+# Normalize line endings: keep LF in the repository regardless of the OS.
+* text=auto eol=lf
+
+# Keep binary assets untouched.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary

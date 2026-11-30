@@ -1,0 +1,113 @@
+media:
+  input: public/images/journal
+  output: /images/journal
+
+content:
+  - name: journal-entries
+    label: Journal entries
+    type: collection
+    path: content/journal
+    filename: "{primary}.md"
+    view:
+      fields: [date, title, draft, featured]
+      primary: title
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Description
+        type: text
+        description: A short summary. Also used as the meta description and RSS description.
+      - name: date
+        label: Publication date
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: updatedDate
+        label: Updated date
+        type: date
+        options:
+          format: yyyy-MM-dd
+        description: Optional. Shown on the entry when it is later than the publication date.
+      - name: draft
+        label: Draft
+        type: boolean
+        default: true
+        description: Draft entries are not published. Turn this off to publish the entry.
+      - name: featured
+        label: Featured
+        type: boolean
+        default: false
+        description: Featured entries are highlighted on the home page.
+      - name: coverImage
+        label: Cover image
+        type: image
+        description: Optional. Stored in public/images/journal and served from /images/journal.
+      - name: coverImageAlt
+        label: Cover image alt text
+        type: string
+        description: Describe the image for screen readers.
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+        description: Each tag becomes its own page under /tags.
+      - name: mood
+        label: Mood
+        type: select
+        options:
+          values:
+            - Happy
+            - Calm
+            - Grateful
+            - Reflective
+            - Motivated
+            - Neutral
+            - Tired
+            - Sad
+            - Anxious
+      - name: weather
+        label: Weather
+        type: select
+        options:
+          values:
+            - Sunny
+            - Cloudy
+            - Rainy
+            - Stormy
+            - Windy
+      - name: location
+        label: Location
+        type: string
+        description: Free text, for example "Kota Tua, Jakarta".
+      - name: body
+        label: Entry
+        type: rich-text
+
+  - name: pages
+    label: Pages
+    type: collection
+    path: content/pages
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    view:
+      fields: [title]
+      primary: title
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Description
+        type: text
+        description: A short summary, used as the meta description.
+      - name: body
+        label: Content
+        type: rich-text

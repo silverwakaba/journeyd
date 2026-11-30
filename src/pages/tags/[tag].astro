@@ -1,0 +1,34 @@
+---
+import Base from "../../layouts/Base.astro";
+import PostList from "../../components/PostList.astro";
+import { getEntries, tagCounts, slugify } from "../../utils/posts";
+
+export async function getStaticPaths() {
+  const posts = await getEntries();
+  return tagCounts(posts).map(({ tag, slug }) => ({
+    params: { tag: slug },
+    props: {
+      tag,
+      posts: posts.filter((post) =>
+        post.data.tags.some((value) => slugify(value) === slug),
+      ),
+    },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+---
+
+<Base
+  title={`Tagged: ${tag}`}
+  description={`${posts.length} published ${posts.length === 1 ? "entry" : "entries"} tagged ${tag}.`}
+>
+  <div class="col">
+    <h1 class="page-title">{tag}</h1>
+    <p class="page-lede">
+      {posts.length}
+      {posts.length === 1 ? " entry" : " entries"}. <a href="/tags">All tags</a>
+    </p>
+    <PostList posts={posts} />
+  </div>
+</Base>

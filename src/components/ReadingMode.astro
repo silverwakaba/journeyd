@@ -1,0 +1,125 @@
+---
+// Reading mode: font size, column width and typeface. Preferences persist in
+// localStorage and are applied before first paint by the script in Base.astro.
+---
+
+<button
+  class="icon-btn"
+  type="button"
+  popovertarget="reading-panel"
+  aria-label="Reading settings"
+  style="font-family: var(--font-serif); font-weight: 600;">Aa</button
+>
+
+<div id="reading-panel" popover role="dialog" aria-label="Reading settings">
+  <div class="rp-row">
+    <p class="rp-label">Text size</p>
+    <div class="seg">
+      <button type="button" data-size-step="-1" aria-label="Smaller text"
+        >A&minus;</button
+      >
+      <button type="button" data-size-step="1" aria-label="Larger text"
+        >A+</button
+      >
+    </div>
+  </div>
+  <div class="rp-row">
+    <p class="rp-label">Width</p>
+    <div class="seg" data-group="width">
+      <button type="button" data-value="narrow">Narrow</button>
+      <button type="button" data-value="medium">Medium</button>
+      <button type="button" data-value="wide">Wide</button>
+    </div>
+  </div>
+  <div class="rp-row">
+    <p class="rp-label">Typeface</p>
+    <div class="seg" data-group="font">
+      <button type="button" data-value="serif">Serif</button>
+      <button type="button" data-value="sans">Sans</button>
+    </div>
+  </div>
+  <button class="rp-reset" type="button" data-reset>Reset to defaults</button>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const panel = document.getElementById("reading-panel");
+  const DEFAULTS = { size: "2", width: "medium", font: "serif" };
+  type Prefs = typeof DEFAULTS;
+
+  if (panel) {
+    function load(): Prefs {
+      try {
+        return {
+          ...DEFAULTS,
+          ...JSON.parse(localStorage.getItem("reading") || "{}"),
+        };
+      } catch {
+        return { ...DEFAULTS };
+      }
+    }
+
+    let prefs = load();
+
+    function apply(): void {
+      root.dataset.size = prefs.size;
+      root.dataset.width = prefs.width;
+      root.dataset.font = prefs.font;
+
+      panel!.querySelectorAll<HTMLElement>("[data-group]").forEach((group) => {
+        const key = group.dataset.group as "width" | "font";
+        group.querySelectorAll("button").forEach((button) => {
+          button.setAttribute(
+            "aria-pressed",
+            String(button.dataset.value === prefs[key]),
+          );
+        });
+      });
+
+      const smaller = panel!.querySelector<HTMLButtonElement>(
+        '[data-size-step="-1"]',
+      );
+      const larger = panel!.querySelector<HTMLButtonElement>(
+        '[data-size-step="1"]',
+      );
+      if (smaller) smaller.disabled = prefs.size === "1";
+      if (larger) larger.disabled = prefs.size === "5";
+    }
+
+    function save(): void {
+      try {
+        localStorage.setItem("reading", JSON.stringify(prefs));
+      } catch {
+        /* Preferences are best-effort only. */
+      }
+      apply();
+    }
+
+    panel.addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest("button");
+      if (!button) return;
+
+      if (button.dataset.sizeStep) {
+        prefs.size = String(
+          Math.min(5, Math.max(1, Number(prefs.size) + Number(button.dataset.sizeStep))),
+        );
+        save();
+      } else if (button.dataset.value) {
+        const group = button.closest("[data-group]") as HTMLElement;
+        const key = group.dataset.group as "width" | "font";
+        prefs[key] = button.dataset.value;
+        save();
+      } else if (button.hasAttribute("data-reset")) {
+        prefs = { ...DEFAULTS };
+        try {
+          localStorage.removeItem("reading");
+        } catch {
+          /* Ignore unavailable storage. */
+        }
+        apply();
+      }
+    });
+
+    apply();
+  }
+</script>
