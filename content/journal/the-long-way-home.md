@@ -33,10 +33,17 @@ have had this month.
 
 ## What I saw
 
+The street had its own small structure to it, if you looked for it.
+
 - A woman teaching a small dog to sit on a low wall, patiently, for a long time.
 - A bookshop with the lights on and nobody inside but the person at the counter,
   reading.
 - Three teenagers sharing one pair of earphones on a bench.
+
+### The market end
+
+Two rows of stalls, half of them already packed away, and the sound of a radio
+playing something older than the street itself.
 
 I got off at a stop I did not recognise, walked one block in what I hoped was the
 right direction, and found a small warung with plastic stools and a menu taped to

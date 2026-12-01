@@ -25,9 +25,29 @@ export const getStaticPaths = (async () => {
 const { post, newer, older } = Astro.props;
 const { Content, headings } = await render(post);
 
-const toc = headings.filter(
-  (heading) => heading.depth === 2 || heading.depth === 3,
-);
+/**
+ * "On this page" is derived from the rendered Markdown headings, so the author
+ * never writes it. Only h2/h3 appear (as in Inkline): h2 is a top-level item and
+ * h3 nests under the nearest h2 above it. `slug` is the same id Astro puts on
+ * the heading itself, so anchors always resolve.
+ */
+interface TocItem {
+  id: string;
+  text: string;
+  children: { id: string; text: string }[];
+}
+
+const toc = headings
+  .filter((heading) => heading.depth === 2 || heading.depth === 3)
+  .reduce<TocItem[]>((items, heading) => {
+    const item = { id: heading.slug, text: heading.text };
+    if (heading.depth === 2 || items.length === 0) {
+      items.push({ ...item, children: [] });
+    } else {
+      items.at(-1)!.children.push(item);
+    }
+    return items;
+  }, []);
 
 const { title, updatedDate, tags, mood, weather, location } = post.data;
 const { date } = post.data;
@@ -110,24 +130,27 @@ const coverImageAlt = post.data.coverImageAlt ?? title;
     }
 
     {
-      SITE.features.toc && toc.length >= 3 && (
-        <nav class="toc" aria-label="Contents" data-pagefind-ignore>
-          <details>
-            <summary>On this page</summary>
-            <ol>
-              {toc.map((heading) => (
-                <li
-                  style={
-                    heading.depth === 3
-                      ? "margin-left:1.1rem;list-style:circle"
-                      : undefined
-                  }
-                >
-                  <a href={`#${heading.slug}`}>{heading.text}</a>
-                </li>
-              ))}
-            </ol>
-          </details>
+      SITE.features.toc && toc.length > 0 && (
+        <nav class="toc" aria-labelledby="toc-title" data-pagefind-ignore>
+          <p class="toc-title" id="toc-title">
+            On this page
+          </p>
+          <ol>
+            {toc.map((item) => (
+              <li>
+                <a href={`#${item.id}`}>{item.text}</a>
+                {item.children.length > 0 && (
+                  <ol>
+                    {item.children.map((child) => (
+                      <li>
+                        <a href={`#${child.id}`}>{child.text}</a>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </li>
+            ))}
+          </ol>
         </nav>
       )
     }
@@ -182,4 +205,39 @@ const coverImageAlt = post.data.coverImageAlt ?? title;
     });
     pre.append(button);
   });
+</script>
+
+<script>
+  // Highlight the table-of-contents entry for the heading being read. Purely
+  // cosmetic: without IntersectionObserver the anchors still work.
+  const tocLinks = new Map<string, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>(".toc a").forEach((link) => {
+    const id = decodeURIComponent(link.hash.slice(1));
+    if (id) tocLinks.set(id, link);
+  });
+
+  if (tocLinks.size > 0 && "IntersectionObserver" in window) {
+    const setActive = (id: string) => {
+      tocLinks.forEach((link, key) => link.classList.toggle("is-active", key === id));
+    };
+
+    // A heading counts as active once it crosses the upper third of the viewport.
+    const seen = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const id = entry.target.id;
+          if (entry.isIntersecting) seen.add(id);
+          else seen.delete(id);
+        }
+        const firstVisible = [...tocLinks.keys()].find((id) => seen.has(id));
+        setActive(firstVisible ?? "");
+      },
+      { rootMargin: "0px 0px -70% 0px" },
+    );
+
+    document
+      .querySelectorAll<HTMLElement>(".prose h2[id], .prose h3[id]")
+      .forEach((heading) => observer.observe(heading));
+  }
 </script>

@@ -502,22 +502,34 @@ button {
 .toc {
   margin: 2rem 0;
   border-block: 1px solid var(--line);
-  font: 0.9rem/1.5 var(--font-sans);
+  /* `em` so the list follows the reading-mode text size. */
+  font: 0.9em/1.5 var(--font-sans);
 }
 
-.toc summary {
-  cursor: pointer;
-  padding: 0.7rem 0;
+.toc-title {
+  margin: 0.7rem 0 0.4rem;
   color: var(--muted);
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .toc ol {
+  list-style: none;
   margin: 0 0 1rem;
-  padding-left: 1.25rem;
+  padding: 0;
 }
 
+/* Nested h3 list; indentation lives here, not in inline styles (the site CSP
+   blocks style attributes on elements). */
 .toc ol ol {
-  margin: 0.2rem 0;
+  margin: 0.25rem 0 0.5rem;
+  padding-left: 1.1rem;
+}
+
+.toc li + li {
+  margin-top: 0.3rem;
 }
 
 .toc a {
@@ -527,6 +539,11 @@ button {
 
 .toc a:hover {
   color: var(--accent);
+}
+
+.toc a.is-active {
+  color: var(--text);
+  font-weight: 600;
 }
 
 .prose {
